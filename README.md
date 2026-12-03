@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AMP Custom Homes — website
 
-## Getting Started
+Redesign of [ampcustomhomes.com.au](https://ampcustomhomes.com.au) built with Next.js 16 (App Router, Cache Components),
+React 19, Tailwind CSS 4 and Motion.
 
-First, run the development server:
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # add SMTP credentials so the forms can send email
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build / server |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:coverage` | Unit tests with coverage |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Pages
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | Legacy URL (301/308 redirected) |
+| --- | --- |
+| `/` | `/index.html` |
+| `/about` | `/about.html` |
+| `/services` (anchors per service, e.g. `#knock-down-rebuild`) | `/services.html` |
+| `/single-story`, `/double-story`, `/duplex` | `*.html` |
+| `/knock-down-rebuild` | `/knock-down-rebuild.html` |
+| `/gallery` (labelled "Projects"; `/projects` redirects here) | `/gallery.html` |
+| `/finance` | `/finance.html` |
+| `/contact` | `/contact.html` |
 
-## Learn More
+Every page is statically prerendered. SEO: per-page titles, descriptions and canonical URLs, Open Graph/Twitter cards,
+`sitemap.xml`, `robots.txt`, and JSON-LD (`HomeAndConstructionBusiness`, breadcrumbs, FAQ).
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+  app/                 routes, server actions (actions.ts), sitemap, robots, icons, OG image
+  components/
+    layout/            Header (sticky, mega dropdown, mobile menu), Footer
+    sections/          Page hero, home hero slideshow, services showcase, design tabs,
+                       before/after slider, parallax band, process, FAQ, video, CTA
+    gallery/           Project gallery with suburb filter, design grid, lightbox
+    forms/             Enquiry form and newsletter form (React 19 useActionState)
+    ui/                Buttons, reveal animations, logo, icons
+  lib/
+    site.ts            Company details, navigation
+    content.ts         All page copy, services, designs and gallery data
+    enquiry.ts         Form validation (zod), email rendering, rate limiting
+    mailer.ts          SMTP sending (server only)
+public/images/         Photography from the original site, organised by type
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+To edit copy, phone numbers, services or gallery images, change `src/lib/site.ts` and `src/lib/content.ts`.
 
-## Deploy on Vercel
+## Contact forms
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The old site sent email from the browser through SMTP.js, with its credential token exposed in public JavaScript.
+The forms now post to a Next.js Server Action which validates input, blocks bots with a honeypot, applies a simple
+per-IP rate limit, escapes all user content, and sends via your SMTP server using the environment variables in
+`.env.example`. The rate limiter is in-memory, so on multi-instance hosting it applies per instance.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Content notes
+
+Placeholder copy left over from the original Webflow template was not carried over: lorem ipsum text, the demo team
+members ("Kevin Smith", "Brace Johnson"), sample testimonials, sample statistics (e.g. "8400 projects"), demo
+news posts, and loan details referencing India. Add real testimonials, team profiles and project stats to
+`src/lib/content.ts` when they're available.
